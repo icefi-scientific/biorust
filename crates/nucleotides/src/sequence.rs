@@ -1,4 +1,7 @@
-use std::{fmt::Display, str::FromStr};
+use std::{
+    fmt::{Display, Write},
+    str::FromStr,
+};
 
 use crate::{codons::CodonSequence, nucleotide::Nucleotide};
 
@@ -36,36 +39,6 @@ impl SubSequence {
 pub type CpgIsland = SubSequence;
 pub type Orf = SubSequence;
 
-impl Display for Sequence {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        const CHUNK_SIZE: usize = 60;
-
-        let mut it = self.0.iter();
-        let mut cur_pos = 0usize;
-
-        while cur_pos < self.length() {
-            let start = cur_pos;
-            let mut count = 0;
-
-            while count < CHUNK_SIZE {
-                let Some(_) = it.next() else {
-                    break;
-                };
-
-                count += 1;
-                cur_pos += 1;
-            }
-
-            let sub_seq = &self.0[start..cur_pos];
-            let sub_str = Sequence::to_string(sub_seq);
-
-            writeln!(f, "{sub_str}")?;
-        }
-
-        Ok(())
-    }
-}
-
 #[derive(Debug, PartialEq, Eq)]
 pub enum SequenceKind {
     Dna,
@@ -94,11 +67,20 @@ impl FromStr for Sequence {
     }
 }
 
-impl Sequence {
-    pub fn to_string(seq: &[Nucleotide]) -> String {
-        seq.iter().map(|n| n.to_char()).collect()
+impl<'a> Sequence {
+    pub fn inline(&'a self) -> InlineDisplay<'a> {
+        InlineDisplay(self)
     }
 
+    pub fn chunked(&'a self, chunk_size: usize) -> ChunkedDisplay<'a> {
+        ChunkedDisplay {
+            seq: self,
+            chunk_size,
+        }
+    }
+}
+
+impl Sequence {
     pub fn is_dna(&self) -> bool {
         Self::is_dna_seq(&self.0)
     }
@@ -648,6 +630,33 @@ impl Sequence {
     }
 }
 
+pub struct InlineDisplay<'a>(&'a Sequence);
+impl<'a> Display for InlineDisplay<'a> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        for n in &self.0.0 {
+            f.write_char((*n).into())?;
+        }
+        Ok(())
+    }
+}
+
+pub struct ChunkedDisplay<'a> {
+    seq: &'a Sequence,
+    chunk_size: usize,
+}
+
+impl<'a> Display for ChunkedDisplay<'a> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        for chunk in self.seq.0.chunks(self.chunk_size) {
+            for n in chunk {
+                f.write_char((*n).into())?;
+            }
+            f.write_char('\n')?;
+        }
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -674,7 +683,7 @@ mod tests {
         let rna = dna.transcribe().unwrap();
 
         // Then
-        assert_eq!(rna.to_string(), "AUGGCCUAA");
+        assert_eq!(rna.inline().to_string(), "AUGGCCUAA");
     }
 
     #[test]
@@ -685,11 +694,12 @@ mod tests {
         const MIN_GC: f64 = 50.0;
         const MIN_OE: f64 = 0.6;
 
-        let mut raw_data = String::new();
-        raw_data.push_str(&"A".repeat(100));
-        raw_data.push_str(&"CGCGCGCGCGCGCGCGCG".repeat(20));
-        raw_data.push_str(&"T".repeat(100));
-
+        let raw_data = format!(
+            "{}{}{}",
+            "A".repeat(100),
+            "CGCGCGCGCGCGCGCGCG".repeat(20),
+            "T".repeat(100)
+        );
         let seq = Sequence::from_str(&raw_data).unwrap();
 
         // When
@@ -795,6 +805,6 @@ mod tests {
 
         // Then
         const EXPECTED: &str = "ACCGGGTTTT";
-        assert_eq!(revc.to_string(), EXPECTED);
+        assert_eq!(revc.inline().to_string(), EXPECTED);
     }
 }

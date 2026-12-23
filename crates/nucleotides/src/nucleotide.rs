@@ -1,4 +1,4 @@
-use std::fmt::Display;
+use std::fmt::{Display, Write};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Nucleotide {
@@ -11,7 +11,7 @@ pub enum Nucleotide {
 
 impl Display for Nucleotide {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", self.to_char())
+        f.write_char((*self).into())
     }
 }
 
@@ -30,14 +30,14 @@ impl TryFrom<char> for Nucleotide {
     }
 }
 
-impl Nucleotide {
-    pub fn to_char(&self) -> char {
-        match self {
-            Self::A => 'A',
-            Self::G => 'G',
-            Self::C => 'C',
-            Self::T => 'T',
-            Self::U => 'U',
+impl From<Nucleotide> for char {
+    fn from(value: Nucleotide) -> Self {
+        match value {
+            Nucleotide::A => 'A',
+            Nucleotide::G => 'G',
+            Nucleotide::C => 'C',
+            Nucleotide::T => 'T',
+            Nucleotide::U => 'U',
         }
     }
 }
