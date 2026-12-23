@@ -15,7 +15,7 @@ pub struct FnaFile {
 impl Display for FnaRecord {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         writeln!(f, ">{}", self.header)?;
-        writeln!(f, "{}", self.content)?;
+        writeln!(f, "{}", self.content.chunked(60))?;
 
         Ok(())
     }

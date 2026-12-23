@@ -180,7 +180,7 @@ pub fn plot_cpg_islands(
         options,
     )?;
 
-    let style = Into::<ShapeStyle>::into(&RGBColor(0, 200, 0).mix(0.2)).filled();
+    let style = Into::<ShapeStyle>::into(RGBColor(0, 200, 0).mix(0.2)).filled();
     mark_subsequences(&mut oe_chart, "O/E", islands, OE_MIN, OE_MAX, style)?;
     mark_subsequences(&mut gc_chart, "GC", islands, GC_MIN, GC_MAX, style)?;
 
@@ -231,7 +231,7 @@ pub fn plot_cpg_and_orf(
     if options.show_orfs
         && let Some(orfs) = orfs
     {
-        let orf_style = Into::<ShapeStyle>::into(&RGBColor(150, 100, 0).mix(0.2)).filled();
+        let orf_style = Into::<ShapeStyle>::into(RGBColor(150, 100, 0).mix(0.2)).filled();
 
         mark_subsequences(&mut gc_chart, ORF_LEGEND, orfs, GC_MIN, GC_MAX, orf_style)?;
         mark_subsequences(&mut oe_chart, ORF_LEGEND, orfs, OE_MIN, OE_MAX, orf_style)?;
@@ -241,7 +241,7 @@ pub fn plot_cpg_and_orf(
     if options.show_cpg_islands
         && let Some(islands) = islands
     {
-        let island_style = Into::<ShapeStyle>::into(&RGBColor(0, 200, 0).mix(0.3)).filled();
+        let island_style = Into::<ShapeStyle>::into(RGBColor(0, 200, 0).mix(0.3)).filled();
 
         mark_subsequences(
             &mut gc_chart,
